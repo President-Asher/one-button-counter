@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d1324">
+<title>Counter</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, -apple-system, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #f5f7ff; background: #0d1324; }
+  main {
+    min-height: 100vh; min-height: 100svh; display: grid; place-items: center;
+    padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+             max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  }
+  .counter { display: grid; justify-items: center; gap: clamp(1.1rem, 4vmin, 2rem); width: min(100%, 28rem); }
+  output { max-width: 100%; font-size: clamp(3rem, 15vmin, 8rem); line-height: 1; font-weight: 750; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-align: center; }
+  button {
+    width: min(100%, 23rem); min-height: clamp(4.75rem, 16vmin, 8.5rem); padding: 1rem;
+    border: 0; border-radius: 1.35rem; color: #0a1733; background: #9abaff;
+    font: inherit; font-size: clamp(1.4rem, 5vmin, 2rem); font-weight: 800;
+    cursor: pointer; touch-action: manipulation; user-select: none;
+    box-shadow: 0 0.45rem 0 #5675b5;
+  }
+  @media (hover: hover) { button:hover { background: #b4cbff; } }
+  button:active { transform: translateY(0.24rem); box-shadow: 0 0.21rem 0 #5675b5; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="counter">
+    <output id="count" for="increment" aria-label="Count" aria-live="polite" aria-atomic="true">0</output>
+    <button id="increment" type="button">+1</button>
+  </div>
+</main>
+<script>
+  (() => {
+    const key = 'one-button-counter.v1:' + location.pathname;
+    const output = document.getElementById('count');
+    let count = 0n;
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved !== null && /^\d+$/.test(saved)) count = BigInt(saved);
+    } catch {}
+    const format = new Intl.NumberFormat(document.documentElement.lang);
+    const render = () => { output.value = format.format(count); };
+    render();
+    document.getElementById('increment').addEventListener('click', () => {
+      count += 1n;
+      render();
+      try { localStorage.setItem(key, String(count)); } catch {}
+    });
+  })();
+</script>
+</body>
+</html>
